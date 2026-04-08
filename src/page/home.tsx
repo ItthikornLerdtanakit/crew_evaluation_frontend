@@ -23,6 +23,8 @@ const Home = () => {
     const token = localStorage.getItem(import.meta.env.VITE_TOKEN)!;
     const decode = jwtDecode<CustomJwtPayload>(token);
     const user = decode.result_employee;
+    const now = new Date();
+    const get_period = `${now.getMonth() + 1 <= 6 ? 1 : 2}/${now.getFullYear()}`;
 
     useEffect(() => {
         document.title = 'Home';
@@ -41,7 +43,6 @@ const Home = () => {
         const rounds = [...new Set(newresult.map(item => item.evaluation_round))];
         setRound(rounds);
         const round_years = [...new Set(rounds.map(r => r.split('-')[1]))];
-        console.log(rounds)
         const yearOptions = round_years.map(year => ({ value: year, label: 'Year: ' + year }));
         setYear(yearOptions);
         setSelectedYear(yearOptions[0]?.value);
@@ -90,7 +91,7 @@ const Home = () => {
 
     return (
         <Container fluid>
-            {user.employee_level === 'level_2' || user.employee_level === 'level_3' ? (
+            {user.employee_usertype === 'Team Leader' || user.employee_usertype === 'Cabin Leader' ? (
                 <Navbarback />
             ) : (
                 <Navbarlogout />
@@ -113,7 +114,7 @@ const Home = () => {
                                     <p className='mb-2'>{user.employee_code}</p>
                                     <p className='mb-2'>{user.employee_nameen}</p>
                                     <p className='mb-2'>{user.employee_position}</p>
-                                    <p>{'2/2025'}</p>
+                                    <p>{get_period}</p>
                                 </Col>
                             </Row>
                         </div>
@@ -128,7 +129,7 @@ const Home = () => {
                             <Row className='title_round'>
                                 <Col className='col-12 mt-2'>
                                     <div className="evaluation-header">
-                                        <span>Evaluation Round - {round}</span>
+                                        <span>Evaluation Round - {round.replace('-', '/')}</span>
                                         <button className='toggle-button' onClick={() => toggleRound(round)}>
                                             {openRounds.includes(round) ? <BsCaretDownFill /> : <BsCaretRightFill />}
                                         </button>

@@ -18,7 +18,7 @@ export interface Option<T> {
     color?: string;
 }
 
-export const CustomSelect = <T,>({ value, onChange, options, size = 'small', width = '180px', dot = false, error = false }: CustomSelectProps<T>) => {
+export const CustomSelect = <T,>({ value, onChange, options, size = 'small', width = 180, dot = false, error = false }: CustomSelectProps<T>) => {
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement | null>(null);
 
@@ -50,7 +50,7 @@ export const CustomSelect = <T,>({ value, onChange, options, size = 'small', wid
     }
 
     return (
-        <div className='position-relative custom-select-wrapper' ref={dropdownRef} style={{ width, zIndex: 10, overflow: 'visible' }}>
+        <div className='position-relative custom-select-wrapper' ref={dropdownRef} style={{ width, overflow: 'visible' }}>
             {/* ปุ่ม Select หลัก */}
             <button type='button' onClick={() => setIsOpen(!isOpen)} className='d-flex align-items-center justify-content-between bg-white text-dark w-100' style={{ borderRadius: '9999px', border: error ? '2px solid #dc3545' : '1px solid #d0d5dd', padding, fontSize, transition: 'all 0.2s ease', width: '100%', minWidth: 0, boxShadow: isOpen ? '0 0 0 3px rgba(13,110,253,0.15)' : 'none' }}>
                 <div className='d-flex align-items-center gap-2 flex-grow-1 overflow-hidden'>
@@ -66,7 +66,7 @@ export const CustomSelect = <T,>({ value, onChange, options, size = 'small', wid
 
             {/* Dropdown */}
             {isOpen && (
-                <div className='position-absolute bg-white border rounded-4 shadow-sm mt-1 show' style={{ width: '100%', left: 0, zIndex: 2000, maxHeight: 200, animation: 'fadeIn 0.15s ease-in-out' }}>
+                <div className='position-absolute bg-white border rounded-4 shadow-sm mt-1 show' style={{ width: '100%', left: 0, zIndex: 99999, maxHeight: 200, animation: 'fadeIn 0.15s ease-in-out' }}>
                     {options.map(option => {
                         const isSelected = value === option.value;
                         return (

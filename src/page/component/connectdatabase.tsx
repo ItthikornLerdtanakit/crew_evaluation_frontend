@@ -41,9 +41,9 @@ export const get_evaluation = async () => {
 }
 
 // ดึงข้อมูลผู้ประเมิน
-export const get_evaluator = async (level: string, supervisor: number, status: string) => {
+export const get_evaluator = async (usertype: string, supervisor: number) => {
     try {
-        const response = await axios.post(ipaddress + import.meta.env.VITE_EVALUATOR, { level, supervisor, status });
+        const response = await axios.post(ipaddress + import.meta.env.VITE_EVALUATOR, { usertype, supervisor });
         return response.data;
     } catch (error) {
         console.error(error);

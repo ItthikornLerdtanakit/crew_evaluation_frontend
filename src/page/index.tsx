@@ -30,12 +30,12 @@ const Index = () => {
             console.log(result);
             if (result.status === 'success') {
                 localStorage.setItem(import.meta.env.VITE_TOKEN, result.token);
-                if (result.level === 'level_1') {
-                navigate('/home');
-                } else if (result.level === 'level_2' || result.level === 'level_3' || result.level === 'level_4') {
-                    navigate('/menu');
-                } else {
+                if (result.usertype === 'admin' || result.usertype === 'user' || result.usertype === 'OBE Sup') {
                     navigate('/crew');
+                } else if (result.usertype === 'Team Leader' || result.usertype === 'Cabin Leader') {
+                    navigate('/menu');
+                } else if (result.usertype === 'Cabin Crew') {
+                    navigate('/home');
                 }
             } else {
                 alerterrorredirect('Please contact your administrator.');

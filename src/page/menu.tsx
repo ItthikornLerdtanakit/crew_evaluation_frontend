@@ -58,30 +58,16 @@ const Menu = () => {
                             </Col>
                         </Row>
                     </Col>
-                    {user.employee_level === 'level_2'  || user.employee_level === 'level_3' ? (
-                        <Col xxl={2}>
-                            <Row>
-                                <Col md={12} className='title_round mt-2'>
-                                    <p>Evaluation Results</p>
-                                </Col>
-                                <Col md={12} className='mb-2 midpoint'>
-                                    <Button variant='warning' style={{height: '85px', width: '250px', fontSize: '22px'}} onClick={() => navigate('/home')}>Evaluation Results</Button>
-                                </Col>
-                            </Row>
-                        </Col>
-                    ) : null}
-                    {user.employee_level === 'level_4' ? (
-                        <Col xxl={2}>
-                            <Row>
-                                <Col md={12} className='title_round mt-2'>
-                                    <p>Evaluation Results All</p>
-                                </Col>
-                                <Col md={12} className='mb-2 midpoint'>
-                                    <Button variant='warning' style={{height: '85px', width: '250px', fontSize: '22px'}} onClick={() => navigate('/crew', { state: 'all' })}>Evaluation Results</Button>
-                                </Col>
-                            </Row>
-                        </Col>
-                    ) : null}
+                    <Col xxl={2}>
+                        <Row>
+                            <Col md={12} className='title_round mt-2'>
+                                <p>Evaluation Results</p>
+                            </Col>
+                            <Col md={12} className='mb-2 midpoint'>
+                                <Button variant='warning' style={{height: '85px', width: '250px', fontSize: '22px'}} onClick={() => navigate('/home')}>Evaluation Results</Button>
+                            </Col>
+                        </Row>
+                    </Col>
                 </Row>
             </Col>
         </Row>

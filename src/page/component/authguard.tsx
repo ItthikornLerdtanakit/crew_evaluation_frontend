@@ -4,15 +4,16 @@ import { jwtDecode } from 'jwt-decode';
 
 import type { CustomJwtPayload } from './interfaces';
 
-type LevelType = 'level_1' | 'level_2' | 'level_3' | 'level_4' | 'level_5';
+type UserType = 'user' | 'CabinCrew' | 'CabinLeader' | 'TeamLeader' | 'OBESup' | 'admin';
 
 // กติกาสิทธิ์ของแต่ละ level (แก้ได้ที่นี่)
 const ACCESS = {
-    level_1: { allowed: ['/home', '/result'], default: '/home' },
-    level_2: { allowed: ['/menu', '/home', '/crew', '/evaluates', '/result'], default: '/menu' },
-    level_3: { allowed: ['/menu', '/home', '/crew', '/evaluates', '/result'], default: '/menu' },
-    level_4: { allowed: ['/menu', '/crew', '/evaluates', '/evaluatelist', '/result'], default: '/menu' },
-    level_5: { allowed: ['/crew', '/evaluatelist', '/result'], default: '/crew' },
+    CabinCrew: { allowed: ['/home', '/result'], default: '/home' }, // 42200 - Cabin Crew
+    CabinLeader: { allowed: ['/menu', '/home', '/crew', '/evaluates', '/result'], default: '/menu' }, // 42200 - Cabin Leader
+    TeamLeader: { allowed: ['/menu', '/home', '/crew', '/evaluates', '/result'], default: '/menu' }, // 42200 - Team Leader
+    OBESup: { allowed: ['/crew', '/evaluates', '/result'], default: '/crew' }, // 42200 - OBE Leader
+    user: { allowed: ['/crew', '/evaluatelist', '/result'], default: '/crew' }, // 42000 - user
+    admin: { allowed: ['/crew', '/evaluatelist', '/result'], default: '/crew' }, // admin
 };
 
 // หน้าล็อกอิน (index.jsx)
@@ -29,15 +30,15 @@ const normalizePath = (p: string) => {
 const getLevelFromToken = (token: string) => {
     try {
         const payload = jwtDecode<CustomJwtPayload>(token);
-        return String(payload.result_employee.employee_level || '').toLowerCase();
+        return String(payload.result_employee.employee_usertype).replaceAll(/\s+/g, '');
     } catch {
         return null;
     }
 };
 
 // เช็กสิทธิ์ตาม prefix (ตรง path หรือเป็น path ย่อย)
-const hasAccess = (level: LevelType, path: string) => {
-    const rule = ACCESS[level];
+const hasAccess = (usertype: UserType, path: string) => {
+    const rule = ACCESS[usertype];
     if (!rule) return false;
     return rule.allowed.some((base) => path === base || path.startsWith(base + '/'));
 };
@@ -48,15 +49,15 @@ const AuthGuard = () => {
     const isLoginPage = LOGIN_PATHS.has(path);
     // ยังไม่ล็อกอินให้เข้าได้เฉพาะหน้า /
     if (!token) return isLoginPage ? <Outlet /> : <Navigate to='/' replace />;
-    // มี token ให้หา level และกติกา
-    const level = getLevelFromToken(token);
-    const rule = ACCESS[level as keyof typeof ACCESS];
-    // token เสีย หรือ level ไม่รู้จักให้กลับหน้า /
+    // มี token ให้หา usertype และกติกา
+    const usertype = getLevelFromToken(token);
+    const rule = ACCESS[usertype as keyof typeof ACCESS];
+    // token เสีย หรือ usertype ไม่รู้จักให้กลับหน้า /
     if (!rule) return <Navigate to='/' replace />;
-    // ล็อกอินแล้ว ไม่ให้เข้า / (index) ให้ส่งไป default ของ level
+    // ล็อกอินแล้ว ไม่ให้เข้า / (index) ให้ส่งไป default ของ usertype
     if (isLoginPage) return <Navigate to={rule.default} replace />;
-    // มีสิทธิ์ → แสดงหน้า; ไม่มีสิทธิ์ ให้ส่งไป default ของ level
-    return hasAccess(level as keyof typeof ACCESS, path) ? <Outlet /> : <Navigate to={rule.default} replace />;
+    // มีสิทธิ์ → แสดงหน้า; ไม่มีสิทธิ์ ให้ส่งไป default ของ usertype
+    return hasAccess(usertype as keyof typeof ACCESS, path) ? <Outlet /> : <Navigate to={rule.default} replace />;
 };
 
 export default AuthGuard;

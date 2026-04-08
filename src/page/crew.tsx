@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { jwtDecode } from 'jwt-decode';
 
 // นำเข้ามาจาก Bootstrap
@@ -30,11 +30,12 @@ interface EmployeeItem extends BaseEmployeeItem {
 }
 
 const Crew = () => {
-    const location = useLocation();
     const navigate = useNavigate();
     const token = localStorage.getItem(import.meta.env.VITE_TOKEN)!;
     const decode = jwtDecode<CustomJwtPayload>(token);
     const user = decode.result_employee;
+    const now = new Date();
+    const get_period = `${now.getMonth() + 1 <= 6 ? 1 : 2}/${now.getFullYear()}`;
     
     useEffect(() => {
         document.title = 'Crew Evaluation List';
@@ -45,15 +46,14 @@ const Crew = () => {
     const [FilterEmployee, setFilterEmployee] = useState<EmployeeItem[]>([]);
     const get_database = async () => {
         loading('');
-        const result = await get_evaluator(user.employee_level, user.employee_id, location.state);
-        console.log(result);
+        const result = await get_evaluator(user.employee_usertype, user.employee_id);
         setEmployee(result);
         setFilterEmployee(result)
         loading('success');
     }
 
     const redirect = (data: EmployeeItem) => {
-        if ((user.employee_level === 'level_4' && location.state === 'all') || user.employee_level === 'level_5') {
+        if (user.employee_usertype === 'user' || user.employee_usertype === 'admin') {
             navigate('/evaluatelist', { state: data });
         } else if (data.status) {
             let data_crew = data;
@@ -100,14 +100,14 @@ const Crew = () => {
                                 <p className='mb-2'>{user.employee_code}</p>
                                 <p className='mb-2'>{user.employee_nameen}</p>
                                 <p className='mb-2'>{user.employee_position}</p>
-                                <p>{'2/2025'}</p>
+                                <p>{get_period}</p>
                             </Col>
                         </Row>
                     </div>
                 </Row>
                 <Row className='midpoint'>
                     <Col md={7} className='mb-2'>
-                        <Form style={{width: '100%'}} onSubmit={(e) => { e.preventDefault(); }}>
+                        <Form style={{ width: '100%' }} onSubmit={(e) => { e.preventDefault(); }}>
                             <Form.Group>
                                 <InputGroup className='inputgroups' id='inputgroups_nokid'>
                                     <InputGroup.Text className='inputicon'><FaSearch /></InputGroup.Text>
@@ -120,23 +120,23 @@ const Crew = () => {
                         <Table className='tables'>
                             <thead className='theadtext'>
                                 <tr>
-                                    <th style={{verticalAlign: 'middle'}}>NokID</th>
-                                    <th style={{verticalAlign: 'middle'}}>Name</th>
-                                    <th style={{verticalAlign: 'middle'}}>Result</th>
-                                    <th style={{width: '40px'}}></th>
+                                    <th style={{ verticalAlign: 'middle' }}>NokID</th>
+                                    <th style={{ verticalAlign: 'middle' }}>Name</th>
+                                    <th style={{ verticalAlign: 'middle' }}>Result</th>
+                                    <th style={{ width: 40 }}></th>
                                 </tr>
                             </thead>
                             <tbody className='tbodytext'>
                                 {FilterEmployee?.map(data => (
-                                    <tr key={data.employee_id} style={{cursor: 'pointer'}} onClick={() => redirect(data)}>
-                                        <td style={{verticalAlign: 'middle'}}>{data.employee_code}</td>
-                                        <td style={{verticalAlign: 'middle'}}>{data.employee_nameen}</td>
-                                        <td style={{textAlign: 'center', verticalAlign: 'middle'}}>
+                                    <tr key={data.employee_id} style={{cursor: 'pointer' }} onClick={() => redirect(data)}>
+                                        <td style={{ verticalAlign: 'middle' }}>{data.employee_code}</td>
+                                        <td style={{ verticalAlign: 'middle' }}>{data.employee_nameen}</td>
+                                        <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
                                             {data.status! > 0 && (
                                                 <span className='checkicon' style={{color: data.evaluation_status === 'Pass' ? 'green' : 'red'}}>{data.evaluation_status}</span>
                                             )}
                                         </td>
-                                        <td style={{fontSize: '20px', verticalAlign: 'middle', padding: 0}}><GoChevronRight /></td>
+                                        <td style={{ fontSize: 20, verticalAlign: 'middle', padding: 0 }}><GoChevronRight /></td>
                                     </tr>
                                 ))}
                             </tbody>

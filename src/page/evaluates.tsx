@@ -48,7 +48,7 @@ const Evaluates = () => {
         const result_part: PartItem[] = await get_part();
         const results: EvaluationQuestionItem[] = await get_evaluation();
         let partfilter, evlfilter;
-        if (location.state.crew_level === 'level_1') {
+        if (location.state.employee_usertype === 'Cabin Crew') {
             partfilter = result_part.filter(item => item.part_no !== 'part4');
             evlfilter = results.filter(item => item.part_id !== 4);
         } else {
